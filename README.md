@@ -8,7 +8,7 @@ Tutorial 16「総仕上げ」で、**あなたが一本のアプリを作り切�
 |:--|:--|
 | `docs/spec.md` | **仕様書**。クライアントからの要求を文章にしたもの |
 | `mockup/` | **画面見本**。`index.html` をブラウザで開くと全10画面を見られます |
-| `docs/design/` | **設計書一式の置き場**。いまは空です。ここにあなたが設計を作ります（構成は `docs/design/README.md`） |
+| `docs/design/` | **設計書一式の置き場**。ここにあなたが設計を作ります（構成は `docs/design/README.md`） |
 | Laravel と Sail | 素のLaravelと、Dockerで動かすための設定 |
 
 ## 入っていないもの
