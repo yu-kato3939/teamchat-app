@@ -59,7 +59,7 @@ erDiagram
 |:--|:--|:--|:--|:--|:--|
 | id | bigint unsigned | 不可 | PK | | |
 | name | varchar(30) | 不可 | | 表示名 | spec 5-1。重複は許す（Q-12 決定）。メンバー追加では、メールアドレスの完全一致で同名の人を見分ける。メッセージ一覧・検索・公開APIは表示名だけを出すので、同名の2人は見分けられない（受け入れる） |
-| email | varchar(255) | 不可 | UNIQUE | メールアドレス。ログインに使う | spec 3-1。上限は spec にない。255 は Laravel 標準の長さ。超えたときの扱いは未決（Q-41） |
+| email | varchar(255) | 不可 | UNIQUE | メールアドレス。ログインに使う | spec 3-1。上限は spec にない。255 は Laravel 標準の長さ。超えたら入力エラー（Q-41 決定） |
 | password | varchar(255) | 不可 | | ハッシュにした値 | spec 3-1 |
 
 標準のマイグレーションにある `email_verified_at` と `remember_token` は、この設計では使いません（メールの確認もログイン保持も仕様にない）。残すか外すかは実装で決めます。
@@ -75,7 +75,7 @@ erDiagram
 | visibility | varchar(10) | 不可 | | `public` または `private` | spec 3-2。作ったあとは変えない（channel-edit.html） |
 | created_by | bigint unsigned | 不可 | FK → users.id | 作成者 | spec 3-2。交代しない（A-04） |
 
-一覧とサイドバーは作成が古い順に並べる想定で、`created_at` を使います（未決 Q-09）。
+一覧とサイドバーは作成が古い順に並べ、`created_at` を使います（Q-09 決定）。
 
 **名前の重複（2026-12-18 決定。Q-08）**
 
@@ -90,7 +90,7 @@ erDiagram
 |:--|:--|:--|:--|:--|:--|
 | channel_id | bigint unsigned | 不可 | PK（1つ目）、FK → channels.id、削除時は連鎖して消す | | |
 | user_id | bigint unsigned | 不可 | PK（2つ目）、FK → users.id | | |
-| created_at | timestamp | 不可 | | 追加した日時。作成者の行は、チャンネルの作成日時 | `updated_at` は付けない。追加より前のメッセージも読める（Q-03 決定）ので、見られる範囲の判定には使わない。メンバー一覧の並び（追加した順。Q-38 の想定）にだけ使う |
+| created_at | timestamp | 不可 | | 追加した日時。作成者の行は、チャンネルの作成日時 | `updated_at` は付けない。追加より前のメッセージも読める（Q-03 決定）ので、見られる範囲の判定には使わない。メンバー一覧の並び（追加した順。Q-38 決定）にだけ使う |
 
 - テーブル名は、Laravel が `belongsToMany` で既定で探す名前（モデル名を単数形にしてアルファベット順につなぐ）に合わせています。`updated_at` を付けないので、`withTimestamps()` は使わず、追加日時は `withPivot('created_at')` などで扱います。
 - チャンネルを作ると、作成者の行を同時に作ります（公開・プライベートとも。F-06、spec 3-2）。作成者の行は外せません（A-04）。作成者は `channels.created_by` でも分かります。公開チャンネルの行は、上のとおり判定に使いません。
@@ -143,9 +143,9 @@ Laravel 標準の `password_reset_tokens`・`failed_jobs`・`personal_access_tok
 
 | 経路 | 扱い |
 |:--|:--|
-| 削除済みのメッセージへの編集・削除 | 未決（Q-39）。できない想定で、返事は 404（[permissions-api.md](permissions-api.md#判定の順番と失敗したときの返事画面)） |
+| 削除済みのメッセージへの編集・削除 | できない（Q-39 決定）。返事は 404（[permissions-api.md](permissions-api.md#判定の順番と失敗したときの返事画面)） |
 | 削除済みのメッセージへの返信 | 返信が付いていれば続けられる（A-06）。返信が0件のときは未決（Q-17） |
-| チャンネルの削除 | 削除済みも含め、メッセージと返信の行をすべて物理的に消す（A-02、channel-edit.html「元に戻せません」）。確認の件数に削除済みを含めるかは未決（Q-13） |
+| チャンネルの削除 | 削除済みも含め、メッセージと返信の行をすべて物理的に消す（A-02、channel-edit.html「元に戻せません」）。確認の件数にも削除済みを含める（Q-13 決定） |
 | 復元 | データ上は `deleted_at` を空にすれば戻せる。画面の復元操作は features.md にないので作らない。要否は Q-16 に残す |
 
 ### 実装の決まり
