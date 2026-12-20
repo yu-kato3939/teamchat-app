@@ -2,21 +2,28 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
+     *
+     * 初期データ（F-22）。いまはアカウント3つだけ。
+     * チャンネルとメッセージは、実装単位2以降でここに足す。
+     * メールアドレスの UNIQUE があるので、入れ直すときは migrate:fresh --seed。
      */
     public function run(): void
     {
-        // \App\Models\User::factory(10)->create();
+        $accounts = [
+            ['name' => '佐藤 太郎', 'email' => 'sato@example.com'],
+            ['name' => '鈴木 花子', 'email' => 'suzuki@example.com'],
+            ['name' => '高橋 健', 'email' => 'takahashi@example.com'],
+        ];
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        foreach ($accounts as $account) {
+            User::create($account + ['password' => 'password']);
+        }
     }
 }

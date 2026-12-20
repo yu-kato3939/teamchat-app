@@ -24,13 +24,20 @@ class User extends Authenticatable
     ];
 
     /**
+     * users に remember_token の列はない（「ログイン状態を保つ」は作らない。data.md「users」）。
+     * 標準の列名のままだと、remember が付いて送られたときに、存在しない列を更新して 500 になる。
+     *
+     * @var string
+     */
+    protected $rememberTokenName = '';
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var array<int, string>
      */
     protected $hidden = [
         'password',
-        'remember_token',
     ];
 
     /**
@@ -39,7 +46,6 @@ class User extends Authenticatable
      * @var array<string, string>
      */
     protected $casts = [
-        'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
 }
