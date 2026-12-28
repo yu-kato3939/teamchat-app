@@ -8,9 +8,12 @@
 
 ### ログインの仕組み
 
-Laravel 標準のセッション認証を使います（spec 3-1「作り方はお任せします」）。
+Laravel 標準のセッション認証を使います（spec 3-1「作り方はお任せします」）。登録とログインの処理は Laravel Fortify を画面なしで使い、画面は自前の Blade で作ります（[questions.md](questions.md)「ログイン画面の作り方」）。
 
 - 画面は `web` ミドルウェア（セッションと CSRF 対策つき）、公開APIは `api` ミドルウェア（セッションなし・認証なし）に載せます。
+- Fortify の標準ルートは `Fortify::ignoreRoutes()` で止めます。認証の5本（`login` `login.store` `register` `register.store` `logout`）は、[ルーティング一覧](#ルーティング一覧)のとおり `routes/web.php` に自前で書き、POST の3本は Fortify のコントローラを指します。標準のままだと、この一覧にない URL（`/user/confirm-password` など）が出てしまうためです。
+- `config/fortify.php` の `features` は `registration` だけです。パスワードの再設定は Q-05 の回答待ちなので入れていません。メール確認・2段階認証・プロフィール更新は使いません。
+- Fortify の標準と違う動きは、自前のクラスで差し替えます: ログイン失敗の文と欄（SC-01、パスワード欄の下）、ログイン・登録後の行き先（元の画面に戻さずチャンネル一覧。Q-42）、ログインの回数制限（設けない）、「ログイン状態を保つ」（受けない）。
 - 初期状態で入っている Sanctum は使いません。`routes/api.php` に最初からある `GET /api/user`（ログインが必要）も使わないので消します。
 
 ### 「そのチャンネルを見られる」の決め方
@@ -161,10 +164,10 @@ Laravel 標準のセッション認証を使います（spec 3-1「作り方は�
 | メソッド | URL | 名前 | 機能 | 画面 | 通す条件 | 備考 |
 |:--|:--|:--|:--|:--|:--|:--|
 | GET | `/login` | `login` | F-02 | SC-01 | guest | |
-| POST | `/login` | `login.store` | F-02 | | guest | 失敗は「メールアドレスまたはパスワードが正しくありません」 |
+| POST | `/login` | `login.store` | F-02 | | guest | 受け取るのは `email` と `password` だけ。失敗は「メールアドレスまたはパスワードが正しくありません」を**パスワード欄の下**に出す（未登録のメールでも同じ文）。処理は Fortify の `AuthenticatedSessionController@store` |
 | GET | `/register` | `register` | F-01 | SC-02 | guest | |
-| POST | `/register` | `register.store` | F-01 | | guest | 登録後は、そのままログイン済みにして、チャンネル一覧（SC-03）へ移す（Q-10 で決定） |
-| POST | `/logout` | `logout` | F-03 | | auth | 行き先は SC-01 |
+| POST | `/register` | `register.store` | F-01 | | guest | 受け取るのは `name` `email` `password` `password_confirmation` の4つだけ。登録後は、そのままログイン済みにして、チャンネル一覧（SC-03）へ移す（Q-10 で決定）。処理は Fortify の `RegisteredUserController@store` |
+| POST | `/logout` | `logout` | F-03 | | auth | 行き先は SC-01。処理は Fortify の `AuthenticatedSessionController@destroy` |
 | GET | `/channels` | `channels.index` | F-04 | SC-03 | auth | 見られるチャンネルだけ並べる。サイドバー（F-05）は全画面の共通部分として同じ条件で出す |
 | GET | `/channels/create` | `channels.create` | F-06 | SC-06 | auth | |
 | POST | `/channels` | `channels.store` | F-06 | | auth | 公開・プライベートとも、作成者の `channel_user` を同時に作る（1つのトランザクション） |
