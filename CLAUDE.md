@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## このリポジトリについて
 
 社内向けチャットアプリ「チームチャットアプリ」の開発用リポジトリです（Laravel 10 / MySQL 8.4 / Sail。Tutorial 16「総仕上げ」のテンプレートから作成）。
-仕様書とモックアップを読んで `docs/design/` に設計書を作り、その設計書に沿って実装します。設計書一式が提出物の中心です。いまは機能のコードがなく、`app/` `routes/` `resources/` は素のLaravelのままです。
+仕様書とモックアップを読んで `docs/design/` に設計書を作り、その設計書に沿って実装します。設計書一式が提出物の中心です。実装は実装単位（Issue）ごとに足していて、いまは認証（アカウント登録・ログイン・ログアウト、実装単位1）まで入っています。チャンネル・メッセージなど、それ以降の機能のコードはまだありません。
 仕様書・設計書・画面の文言はすべて日本語です。
 
 **実装と設計書が食い違ったら、コードではなく設計書を先に直します。**
@@ -17,11 +17,11 @@ PHP・Composer・Node はホストではなく **Sail のコンテナ内**で動
 ```bash
 ./vendor/bin/sail up -d                  # 起動（mysql が Up (healthy) になるまで約30秒待つ）
 ./vendor/bin/sail artisan migrate
-./vendor/bin/sail artisan migrate:fresh --seed   # DB を作り直す（DatabaseSeeder はまだ空なので、今は初期データは入らない）
+./vendor/bin/sail artisan migrate:fresh --seed   # DB を作り直す（初期データは3アカウントだけ。チャンネルとメッセージは実装単位2以降で足す）
 ./vendor/bin/sail artisan db:seed        # 初期データ（F-22）。初回の migrate には --seed を付けない
 ./vendor/bin/sail test                   # 全テスト
 ./vendor/bin/sail artisan test --filter=テスト名   # 1つだけ（クラス名・メソッド名で絞る）
-./vendor/bin/sail artisan test tests/Feature/ExampleTest.php   # ファイル単位
+./vendor/bin/sail artisan test tests/Feature/LoginTest.php   # ファイル単位
 ./vendor/bin/sail pint                   # 整形（pint.json はなく、Laravel の既定ルール）
 ./vendor/bin/sail npm run dev            # Vite（build は npm run build）
 ./vendor/bin/sail stop                   # 止める（データは残る）。down -v で DB ごと消す
@@ -78,7 +78,7 @@ PHP・Composer・Node はホストではなく **Sail のコンテナ内**で動
 
 **公開API**（`routes/api.php`、`/api` 配下）: 認証なし・セッションなし・GET だけ・公開チャンネルだけ。返す項目は **API リソースで許可した項目だけ**を書き出し、モデルをそのまま JSON にしません。エラーは `Accept` ヘッダがなくても必ず JSON。プライベートのIDと存在しないIDは、ステータスも中身も同じ 404 にします。
 
-**ログインは Laravel 標準のセッション認証**（Sanctum は使わない）。
+**ログインは Laravel 標準のセッション認証**（Sanctum は使わない）。登録・ログインの処理は Laravel Fortify を画面なし（ヘッドレス）で使い、画面は自前の Blade で作る。Fortify の標準ルートは `Fortify::ignoreRoutes()` で止め、認証の5本は `routes/web.php` に自前で書いて Fortify のコントローラを指す（標準の `/user/confirm-password` などを出さないため）。`config/fortify.php` の `features` は `registration` だけで、パスワード再設定・メール確認・2段階認証・プロフィール更新は作らない。失敗の文・移動先・回数制限なしなど、Fortify の標準と違う所は `app/Actions/Fortify/` と `app/Http/Responses/` で差し替えている。
 
 ## 守ってほしい書き方
 
@@ -120,11 +120,12 @@ PHP・Composer・Node はホストではなく **Sail のコンテナ内**で動
 ## 素のLaravelから変える予定の箇所
 
 設計書が決めているので、実装で触れるときは次に合わせます。
-- `routes/api.php` の `auth:sanctum` の `GET /api/user` は消す。
-- `RouteServiceProvider::HOME`（`/home`）は `/channels` に変える。`/` はログイン済みならチャンネル一覧、未ログインならログイン画面へ。
-- `config/app.php` の `timezone` は `Asia/Tokyo`（既定は UTC）。`locale` は `en` のままで `lang/` もまだない。画面のエラー文は設計書（screens.md「入力チェックとエラーメッセージ」）の日本語に合わせる。
-- 運用は `APP_DEBUG=false`（`true` だと 404 の画面にモデル名が出て、理由が見分けられてしまう）。
-- 標準の `users.email_verified_at` / `remember_token` は使わない想定（残すか外すかは実装で決める）。
+- 済（実装単位1）: `routes/api.php` の `auth:sanctum` の `GET /api/user` を消した。
+- 済（実装単位1）: `RouteServiceProvider::HOME` を `/channels` に変えた。`/` はログイン済みならチャンネル一覧、未ログインならログイン画面へ移る。
+- 済（実装単位1）: `config/app.php` の `locale` を `ja` にした。ただし `lang/` はなく、画面のエラー文は Laravel の翻訳ではなく、設計書（screens.md「入力チェックとエラーメッセージ」）の日本語を `CreateNewUser` と `LoginRequest` に直接書いている。
+- 済（実装単位1）: 標準の `users.email_verified_at` / `remember_token` は外した（`users` の列は `id` `name` `email` `password` `created_at` `updated_at` だけ）。`name` は30文字。
+- まだ: `config/app.php` の `timezone` は `Asia/Tokyo` に変える（既定は UTC のまま）。
+- まだ（運用）: `APP_DEBUG=false`（`true` だと 404 の画面にモデル名が出て、理由が見分けられてしまう）。`.env` は私は編集しないので、利用者が合わせる。
 
 ## 画面（UI）
 
