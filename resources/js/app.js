@@ -3,6 +3,9 @@
 
 // 文字数の表示（`5 / 30`）。入力に追随し、上限を超えたら赤にする。入力は止めない。
 // 数え方は文字（コードポイント）。サーバーの mb_strlen と同じ数にそろえる（Q-46 の想定）。
+// サーバー（TrimStrings）と同じ前後の空白と改行は、数える前に除く（Q-46 決定）。
+const OUTER_SPACES = /^[\s\u200B]+|[\s\u200B]+$/g;
+
 document.querySelectorAll('[data-count-for]').forEach((counter) => {
     const input = document.getElementById(counter.dataset.countFor);
     const max = Number(counter.dataset.max);
@@ -11,7 +14,7 @@ document.querySelectorAll('[data-count-for]').forEach((counter) => {
     }
 
     const update = () => {
-        const length = Array.from(input.value).length;
+        const length = Array.from(input.value.replace(OUTER_SPACES, '')).length;
         counter.textContent = `${length} / ${max}`;
         counter.classList.toggle('is-over', length > max);
     };

@@ -10,8 +10,8 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * 初期データ（F-22）。いまはアカウント3つだけ。
-     * チャンネルとメッセージは、実装単位2以降でここに足す。
+     * 初期データ（F-22）。いまはアカウント3つとチャンネル4つ。
+     * メッセージは、実装単位4でここに足す。
      * メールアドレスの UNIQUE があるので、入れ直すときは migrate:fresh --seed。
      */
     public function run(): void
@@ -25,5 +25,7 @@ class DatabaseSeeder extends Seeder
         foreach ($accounts as $account) {
             User::create($account + ['password' => 'password']);
         }
+
+        $this->call(ChannelSeeder::class);
     }
 }

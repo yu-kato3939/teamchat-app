@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## このリポジトリについて
 
 社内向けチャットアプリ「チームチャットアプリ」の開発用リポジトリです（Laravel 10 / MySQL 8.4 / Sail。Tutorial 16「総仕上げ」のテンプレートから作成）。
-仕様書とモックアップを読んで `docs/design/` に設計書を作り、その設計書に沿って実装します。設計書一式が提出物の中心です。実装は実装単位（Issue）ごとに足していて、いまは認証（アカウント登録・ログイン・ログアウト、実装単位1）まで入っています。チャンネル・メッセージなど、それ以降の機能のコードはまだありません。
+仕様書とモックアップを読んで `docs/design/` に設計書を作り、その設計書に沿って実装します。設計書一式が提出物の中心です。実装は実装単位（Issue）ごとに足していて、いまは認証（実装単位1）とチャンネル（一覧・サイドバー・作成・編集・削除、実装単位2）まで入っています。`messages` はテーブルとモデルだけです。メンバー管理・メッセージなど、それ以降の機能のコードはまだありません。
 仕様書・設計書・画面の文言はすべて日本語です。
 
 **実装と設計書が食い違ったら、コードではなく設計書を先に直します。**
@@ -17,7 +17,7 @@ PHP・Composer・Node はホストではなく **Sail のコンテナ内**で動
 ```bash
 ./vendor/bin/sail up -d                  # 起動（mysql が Up (healthy) になるまで約30秒待つ）
 ./vendor/bin/sail artisan migrate
-./vendor/bin/sail artisan migrate:fresh --seed   # DB を作り直す（初期データは3アカウントだけ。チャンネルとメッセージは実装単位2以降で足す）
+./vendor/bin/sail artisan migrate:fresh --seed   # DB を作り直す（初期データは3アカウントと4チャンネル。メッセージは実装単位4で足す）
 ./vendor/bin/sail artisan db:seed        # 初期データ（F-22）。初回の migrate には --seed を付けない
 ./vendor/bin/sail test                   # 全テスト
 ./vendor/bin/sail artisan test --filter=テスト名   # 1つだけ（クラス名・メソッド名で絞る）

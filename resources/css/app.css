@@ -350,8 +350,7 @@ mark{background:#FBEBBD;color:inherit;border-radius:2px;padding:0 1px}
    アプリ側の追記（mockup/styles.css にはない部分）
    ============================================================ */
 
-/* サイドバーがない画面（実装単位2でサイドバーを足すまで）。本文を1列にし、上部バーの右端を詰める */
-.app__body--no-sidebar{grid-template-columns:minmax(0,1fr)}
+/* 検索欄（実装単位6）がまだないので、上部バーの右端に寄せる */
 .topbar__me{grid-column:3}
 
 /* 上部バーの「ログアウト」。POST で送るので button だが、見た目は見本のリンクと同じにする */
@@ -363,3 +362,17 @@ mark{background:#FBEBBD;color:inherit;border-radius:2px;padding:0 1px}
 
 /* 画面タイトルの下の説明（見本は style 属性で指定していた） */
 .page__head .t-caption{margin-top:var(--sp-1)}
+
+/* 公開範囲の選択中。見本の .is-checked と同じ見た目を、選んだ状態に追随させる */
+.radio:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+.radio .rd{display:block}
+
+/* チャンネルの作成・編集・削除（見本は style 属性で指定していた） */
+.page--form{max-width:680px}
+.page__title{margin-bottom:var(--sp-6)}
+.page__block{margin-bottom:var(--sp-8)}
+.page__subtitle{margin-bottom:var(--sp-3)}
+.page__lead{margin-bottom:var(--sp-4)}
+.form-actions{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-6)}
+.card--danger{border-color:var(--danger-line)}
+.danger-text{color:var(--danger)}

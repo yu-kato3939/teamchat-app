@@ -36,5 +36,21 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::get('/channels', [ChannelController::class, 'index'])->name('channels.index');
+    // 1件の操作は can: で判定する（入力チェックより先に動く）。見られなければ 404、権限がなければ 403。
+    Route::controller(ChannelController::class)->group(function () {
+        Route::get('/channels', 'index')->name('channels.index');
+        Route::get('/channels/create', 'create')->name('channels.create');
+        Route::post('/channels', 'store')->name('channels.store');
+
+        Route::get('/channels/{channel}', 'show')->name('channels.show')
+            ->whereNumber('channel')->can('view', 'channel');
+        Route::get('/channels/{channel}/edit', 'edit')->name('channels.edit')
+            ->whereNumber('channel')->can('update', 'channel');
+        Route::put('/channels/{channel}', 'update')->name('channels.update')
+            ->whereNumber('channel')->can('update', 'channel');
+        Route::get('/channels/{channel}/delete', 'delete')->name('channels.delete')
+            ->whereNumber('channel')->can('delete', 'channel');
+        Route::delete('/channels/{channel}', 'destroy')->name('channels.destroy')
+            ->whereNumber('channel')->can('delete', 'channel');
+    });
 });
